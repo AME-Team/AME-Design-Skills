@@ -4,10 +4,10 @@ requires-python = ">=3.12"
 
 [[package]]
 name = "ame-ai-review-system"
-version = "0.2.22"
-source = { url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.22/ame_ai_review_system-0.2.22-py3-none-any.whl" }
+version = "0.2.23"
+source = { url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.23/ame_ai_review_system-0.2.23-py3-none-any.whl" }
 wheels = [
-    { url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.22/ame_ai_review_system-0.2.22-py3-none-any.whl", hash = "sha256:46de88fbcd7a134011f2a6bbc682116fc5bea03c8739db18cfe1d8f8c73d90dd" },
+    { url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.23/ame_ai_review_system-0.2.23-py3-none-any.whl", hash = "sha256:59f53fac3602b96de958069d3b558f966ef50287419a109c5c35a5ddecc9f2e4" },
 ]
 
 [package.metadata]
@@ -28,4 +28,4 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ame-ai-review-system", url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.22/ame_ai_review_system-0.2.22-py3-none-any.whl" }]
+requires-dist = [{ name = "ame-ai-review-system", url = "https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.23/ame_ai_review_system-0.2.23-py3-none-any.whl" }]

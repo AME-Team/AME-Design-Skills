@@ -1,48 +1,20 @@
 ---
-# AME AI Review System — pre-commit profile: text
-# ドキュメント/文章の静的解析 (codespell / markdownlint / textlint) + AI レビューフック。
+# pre-commit profile: text
+# ドキュメント/文章の静的解析 (codespell / markdownlint / textlint)。
 # 本リポジトリ向け拡張: セキュリティ (gitleaks) / 設定品質 (yamllint/shellcheck/actionlint) /
 # Git衛生 (pre-commit-hooks) を統合復元している。
 #
-# 削除した既存フックと理由（AME-AI-Review-System 導入時、init 生成物へ置き換え）:
-#   - commitlint / prettier: pre-commit フックとしては廃止。package.json に定義済みの
-#     npm run commitlint / npm run format を手動実行のみ提供する。
-#     コミットメッセージの自動強制は行わず、品質は PR レビュー (Gate 2) で確認する。
-#   - mermaid-check: 図表構文検証。スクリプト scripts/mermaid_check.py は維持しており、
-#     必要に応じ local フックとして再登録可能。
-#
 # markdownlint-cli2 / textlint はルート `package.json` の npm 依存
-# (`./node_modules/.bin/*`) を直接呼ぶ。`ame-ai-reviewer init` 生成のリポジトリ参照
-# (markdownlint-cli の markdownlint-cli2 / textlint の textlint) はマニフェスト不備のため
-# 使用しない。
+# (`./node_modules/.bin/*`) を直接呼ぶ。
 #
 # ── 初回セットアップ ──────────────────────────
-#   # LLM エンジンとレビューコア（.venv に導入）
-#   # 参照は pyproject.toml（Git 管理下）にあり、uv.lock が hash を固定している。
-#   # hub のリリース時は Sync Downstream ワークフローが同期 PR を自動作成するため、
-#   # 手作業は不要である。
-#   uv sync
-#   # フックは language: system のため `python -m ame_ai_review_system.*` は PATH 上の
-#   # インタプリタで解決される。手元では `source .venv/bin/activate` するか、PATH の先頭に
-#   # `.venv/bin` を置いてからコミットする。コマンドを単発で試すときは activate 不要の
-#   # `uv run ame-ai-reviewer ...` / `uv run python -c ...` を使う (グローバル環境の古い版を
-#   # 掴まない)。
-#   #   版は `uv run python -c "import ame_ai_review_system; print(__version__)"` で確認できる。
-#   #   `sync` が追随するのは v0 系の最新リリースである (CI の移動メジャータグ v0 と系列を揃える)。
-#   #   差分の確認だけなら `uv run ame-ai-reviewer sync --check` を使う（activate 済みなら
-#   #   `ame-ai-reviewer sync --check` でもよい）。
-#   #   このリポジトリは pyproject.toml を持つため、pyproject.toml の参照を hub の最新リリースと
-#   #   突き合わせる（.venv の版を見るのは参照を持たない構成だけである）。
-#   #   CI のラッパは移動メジャータグ v0 を参照して自動追随する。
-#   # npm 依存（markdownlint-cli2 / textlint / prettier / commitlint）
 #   npm ci
-#   # フック登録（post-commit は Gate 1 AI レビューの streak リセットに必須）
-#   pre-commit install --install-hooks -t pre-commit -t post-commit
+#   pre-commit install --install-hooks -t pre-commit
 #
 # ── 全ファイルに手動でかける ──────────────────
-#   SKIP=ai-precommit-review pre-commit run --all-files
+#   pre-commit run --all-files
 minimum_pre_commit_version: "4.0.0"
-default_install_hook_types: [pre-commit, post-commit]
+default_install_hook_types: [pre-commit]
 fail_fast: true # 1フック失敗で後続フックを即停止。
 
 # 依存ディレクトリ・ロックファイルは静的解析対象外。
@@ -132,6 +104,10 @@ repos:
   # =========================================================================
   # 7) ローカルフック（npm 系 Markdown lint + textlint + AI レビュー）
   # =========================================================================
+
+  # =========================================================================
+  # 7) ローカルフック（npm 系 Markdown lint + textlint）
+  # =========================================================================
   - repo: local
     hooks:
       # --- Markdown lint（自動修正）。設定は .markdownlint-cli2.jsonc
@@ -153,30 +129,3 @@ repos:
         types: [markdown]
         pass_filenames: true
         require_serial: true
-
-      # --- AI review skip guard (Issue #26)
-      - id: ai-skip-guard
-        name: "AI review skip guard (Issue #26)"
-        entry: python -m ame_ai_review_system.skip_guard
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-commit]
-
-      # --- AI Code Review (pre-commit) — Gate 1
-      - id: ai-precommit-review
-        name: "AI Code Review (pre-commit)"
-        entry: ./scripts/precommit-review.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-commit]
-
-      # --- AI review state reset (post-commit)
-      - id: ai-review-state-reset
-        name: "AI review state reset (post-commit)"
-        entry: python -m ame_ai_review_system.post_commit_reset
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [post-commit]

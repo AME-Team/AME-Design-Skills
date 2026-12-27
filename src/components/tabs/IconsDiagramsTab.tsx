@@ -1,15 +1,6 @@
 import React from "react";
 import { useSettings } from "../../context/SettingsContext";
-import {
-  Layers,
-  ArrowRight,
-  ShieldCheck,
-  Cpu,
-  Code2,
-  Sparkles,
-  CheckCircle2,
-  Box,
-} from "lucide-react";
+import { Layers, ArrowRight, ShieldCheck, Cpu, Code2, CheckCircle2, Box } from "lucide-react";
 
 export const IconsDiagramsTab: React.FC = () => {
   const { t } = useSettings();

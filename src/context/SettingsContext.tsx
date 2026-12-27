@@ -1,7 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { COLOR_PRESETS } from "../data/colorPresets";
 import { TRANSLATIONS } from "../data/i18n";
-import { AppSettings, FontPreset, Locale, PrimaryColorPresetId, ThemeMode } from "../types/theme";
+import type {
+  AppSettings,
+  FontPreset,
+  Locale,
+  PrimaryColorPresetId,
+  ThemeMode,
+} from "../types/theme";
 
 interface SettingsContextType {
   settings: AppSettings;
@@ -24,12 +30,19 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
+function isSettingsPatch(value: unknown): value is Partial<AppSettings> {
+  return typeof value === "object" && value !== null;
+}
+
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
       const saved = localStorage.getItem("app_settings");
       if (saved) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        const parsed: unknown = JSON.parse(saved);
+        if (isSettingsPatch(parsed)) {
+          return { ...DEFAULT_SETTINGS, ...parsed };
+        }
       }
     } catch (e) {
       console.warn("Failed to parse app_settings from localStorage", e);
@@ -40,10 +53,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [currentEffectiveTheme, setCurrentEffectiveTheme] = useState<"light" | "dark">("light");
 
   // Translation lookup helper
-  const t = (key: keyof typeof TRANSLATIONS.ja): string => {
-    const localeDict = TRANSLATIONS[settings.locale] || TRANSLATIONS.ja;
-    return localeDict[key] || TRANSLATIONS.ja[key] || key;
-  };
+  const t = (key: keyof typeof TRANSLATIONS.ja): string => TRANSLATIONS[settings.locale][key];
 
   // Save to localStorage
   useEffect(() => {
@@ -74,16 +84,18 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const listener = (e: MediaQueryListEvent) => applyTheme(e.matches);
       systemQuery.addEventListener("change", listener);
-      return () => systemQuery.removeEventListener("change", listener);
-    } else {
-      applyTheme(settings.themeMode === "dark");
+      return () => {
+        systemQuery.removeEventListener("change", listener);
+      };
     }
+    applyTheme(settings.themeMode === "dark");
+    return undefined;
   }, [settings.themeMode]);
 
   // Handle Primary Color CSS variables
   useEffect(() => {
     const root = document.documentElement;
-    const preset = COLOR_PRESETS[settings.colorPreset] || COLOR_PRESETS["trust-blue"];
+    const preset = COLOR_PRESETS[settings.colorPreset];
 
     const values = currentEffectiveTheme === "dark" ? preset.dark : preset.light;
 
@@ -96,7 +108,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Handle Font variables based on locale and font preset
   useEffect(() => {
     const root = document.documentElement;
-    let uiFont = "var(--font-ui-ja-sans)";
+    let uiFont: string;
 
     if (settings.fontPreset === "custom" && settings.customFont.trim()) {
       uiFont = settings.customFont;

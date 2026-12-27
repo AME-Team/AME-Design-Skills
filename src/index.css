@@ -28,8 +28,8 @@
   /* Default Primary: Trust Blue (Dark) */
   --color-primary: #3b82c4;
   --color-primary-hover: #5aa3e5;
-  --color-primary-bg-subtle: rgba(59, 130, 196, 0.15);
-  --color-primary-border: rgba(59, 130, 196, 0.4);
+  --color-primary-bg-subtle: rgb(59 130 196 / 15%);
+  --color-primary-border: rgb(59 130 196 / 40%);
 }
 
 body {

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { useSettings } from "./context/SettingsContext";
+import type { TranslationKey } from "./data/i18n";
 import { Header } from "./components/Header";
 import { InteractiveToolbar } from "./components/InteractiveToolbar";
 import { Hero } from "./components/Hero";
@@ -33,7 +35,7 @@ export const AppContent: React.FC = () => {
 
   const handleCopyInstall = () => {
     const cmd = `mkdir -p ~/.claude/skills && cp -R .claude/skills/. ~/.claude/skills/`;
-    navigator.clipboard.writeText(cmd).then(() => {
+    void navigator.clipboard.writeText(cmd).then(() => {
       setCopied(true);
       triggerToast(t("copied"));
       setTimeout(() => setCopied(false), 2000);
@@ -41,12 +43,12 @@ export const AppContent: React.FC = () => {
   };
 
   const handleCopyText = (text: string) => {
-    navigator.clipboard.writeText(text).then(() => {
+    void navigator.clipboard.writeText(text).then(() => {
       triggerToast(t("copied"));
     });
   };
 
-  const tabs: { id: TabId; labelKey: any; icon: any }[] = [
+  const tabs: { id: TabId; labelKey: TranslationKey; icon: LucideIcon }[] = [
     { id: "philosophy", labelKey: "tabPhilosophy", icon: Sparkles },
     { id: "color", labelKey: "tabColor", icon: Palette },
     { id: "typography", labelKey: "tabTypography", icon: Type },

@@ -1,4 +1,4 @@
-import { PrimaryColorPreset, PrimaryColorPresetId } from "../types/theme";
+import type { PrimaryColorPreset, PrimaryColorPresetId } from "../types/theme";
 
 export const COLOR_PRESETS: Record<PrimaryColorPresetId, PrimaryColorPreset> = {
   "trust-blue": {

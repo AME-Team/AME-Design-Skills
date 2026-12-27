@@ -103,6 +103,7 @@ def _check_line(path: str, line_num: int, line: str) -> list[Issue]:
 
 
 def check_file(path: str) -> list[Issue]:
+    """Scan one Markdown file and return every Mermaid syntax issue found."""
     try:
         with pathlib.Path(path).open(encoding="utf-8", errors="replace") as fh:
             lines = fh.readlines()
@@ -125,6 +126,7 @@ def check_file(path: str) -> list[Issue]:
 
 
 def check_files(paths: list[str]) -> list[Issue]:
+    """Scan the Markdown paths in *paths* and return their combined issues."""
     # 呼び出し元で拡張子フィルタリング済みを前提とするが、
     # Python API として直接呼ばれるケースに備え二重ガードを維持する。
     all_issues: list[Issue] = []
@@ -135,10 +137,12 @@ def check_files(paths: list[str]) -> list[Issue]:
 
 
 def format_issues(issues: list[Issue]) -> str:
+    """Render issues as ``path:line: message`` lines."""
     return "\n".join(f"{issue.path}:{issue.line}: {issue.message}" for issue in issues)
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse the command line, scan the requested Markdown files, and return the exit code."""
     parser = argparse.ArgumentParser(
         description="Check Mermaid syntax in markdown files.",
     )

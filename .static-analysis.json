@@ -1,0 +1,80 @@
+{
+  "description": "Every file extension used in this repository mapped to the pre-commit hooks that analyse it.",
+  "extensions": {
+    ".py": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "package-integrity",
+      "ruff",
+      "ruff-format",
+      "mypy",
+      "pyright",
+      "bandit",
+      "semgrep",
+      "codespell"
+    ],
+    ".ts": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "tsc",
+      "eslint",
+      "prettier",
+      "codespell"
+    ],
+    ".tsx": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "tsc",
+      "eslint",
+      "prettier",
+      "codespell"
+    ],
+    ".js": ["prohibit-suppression-comments", "text-policy", "eslint", "prettier", "codespell"],
+    ".css": ["prohibit-suppression-comments", "text-policy", "prettier", "stylelint", "codespell"],
+    ".html": ["prohibit-suppression-comments", "text-policy", "prettier", "codespell"],
+    ".md": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "prettier",
+      "markdownlint-cli2",
+      "textlint",
+      "codespell"
+    ],
+    ".json": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "json-strict",
+      "prettier",
+      "npm-ls",
+      "npm-audit"
+    ],
+    ".jsonc": ["prohibit-suppression-comments", "text-policy", "prettier"],
+    ".yml": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "yamllint",
+      "actionlint",
+      "prettier",
+      "codespell"
+    ],
+    ".yaml": ["prohibit-suppression-comments", "text-policy", "yamllint", "prettier", "codespell"],
+    ".toml": [
+      "prohibit-suppression-comments",
+      "text-policy",
+      "package-integrity",
+      "taplo-fmt",
+      "taplo-lint",
+      "codespell"
+    ],
+    ".lock": ["package-integrity", "uv-lock", "text-policy"],
+    ".png": ["asset-integrity"],
+    ".svg": ["prohibit-suppression-comments", "text-policy", "asset-integrity", "codespell"],
+    ".editorconfig": ["text-policy"],
+    ".gitattributes": ["text-policy"],
+    ".gitignore": ["text-policy"],
+    ".prettierignore": ["text-policy"],
+    ".shellcheckrc": ["text-policy"],
+    ".textlintignore": ["text-policy"],
+    "LICENSE": ["text-policy", "prohibit-suppression-comments"]
+  }
+}

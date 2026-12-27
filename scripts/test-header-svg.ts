@@ -12,16 +12,16 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-test("escapeXml properly escapes XML special characters", () => {
+void test("escapeXml properly escapes XML special characters", () => {
   const input = `<tag attr="val & 'sub'">Text & More</tag>`;
   const escaped = escapeXml(input);
   assert.strictEqual(
     escaped,
-    "&lt;tag attr=&quot;val &amp; &apos;sub&apos;&quot;&gt;Text &amp; More&lt;/tag&gt;"
+    "&lt;tag attr=&quot;val &amp; &apos;sub&apos;&quot;&gt;Text &amp; More&lt;/tag&gt;",
   );
 });
 
-test("sanitizeFontFamily strips malicious XSS, breakout quotes, and special characters", () => {
+void test("sanitizeFontFamily strips malicious XSS, breakout quotes, and special characters", () => {
   // Script tag and style breakout attempts
   const attack1 = "</style><script>alert(1)</script>";
   const result1 = sanitizeFontFamily(attack1);
@@ -49,7 +49,7 @@ test("sanitizeFontFamily strips malicious XSS, breakout quotes, and special char
   assert.strictEqual(result3.includes(":"), false);
 });
 
-test("sanitizeFontFamily safely formats CJK Japanese font names with balanced quotes", () => {
+void test("sanitizeFontFamily safely formats CJK Japanese font names with balanced quotes", () => {
   const cjkFont = "BIZ UDゴシック";
   const result = sanitizeFontFamily(cjkFont);
   assert.strictEqual(result, "'BIZ UDゴシック'");
@@ -59,11 +59,11 @@ test("sanitizeFontFamily safely formats CJK Japanese font names with balanced qu
   assert.strictEqual(multiResult, "'Noto Sans', 'Hiragino Sans', '游ゴシック'");
 
   // Count single quotes to ensure quote balance
-  const quoteCount = (multiResult.match(/'/g) || []).length;
+  const quoteCount = (multiResult.match(/'/g) ?? []).length;
   assert.strictEqual(quoteCount % 2, 0); // Always even (balanced)
 });
 
-test("sanitizeFontFamily enforces token count cap (5) and individual token length cap (50 chars)", () => {
+void test("sanitizeFontFamily enforces token count cap (5) and individual token length cap (50 chars)", () => {
   // Plain ASCII font names capped at 50 chars
   const longAscii = "A".repeat(80);
   const asciiResult = sanitizeFontFamily(longAscii);
@@ -83,7 +83,7 @@ test("sanitizeFontFamily enforces token count cap (5) and individual token lengt
   assert.strictEqual(count, 5);
 });
 
-test("generateHeaderSvg produces scoped CSS, intrinsic dimensions, localized aria-label, and valid @import URLs", () => {
+void test("generateHeaderSvg produces scoped CSS, intrinsic dimensions, localized aria-label, and valid @import URLs", () => {
   const svgJa = generateHeaderSvg({
     locale: "ja",
     colorPreset: "trust-blue",
@@ -120,7 +120,7 @@ test("generateHeaderSvg produces scoped CSS, intrinsic dimensions, localized ari
   }
 });
 
-test("generateHeaderSvg XML-escapes text in both ja and en locales", () => {
+void test("generateHeaderSvg XML-escapes text in both ja and en locales", () => {
   const svgJa = generateHeaderSvg({ locale: "ja" });
   const svgEn = generateHeaderSvg({ locale: "en" });
 
@@ -129,7 +129,7 @@ test("generateHeaderSvg XML-escapes text in both ja and en locales", () => {
   assert.strictEqual(/&(?!(amp|lt|gt|quot|apos);)/.test(svgJa), false);
 });
 
-test("inline SVG entity normalization correctly converts @import URLs for HTML parsing", () => {
+void test("inline SVG entity normalization correctly converts @import URLs for HTML parsing", () => {
   const standaloneSvg = generateHeaderSvg(DEFAULT_HEADER_OPTIONS);
   const inlineSvg = standaloneSvg.replace(/&amp;/g, "&").replace(/&apos;/g, "'");
 
@@ -141,7 +141,7 @@ test("inline SVG entity normalization correctly converts @import URLs for HTML p
   }
 });
 
-test("asset/header.svg matches generateHeaderSvg output with DEFAULT_HEADER_OPTIONS (single source of truth)", () => {
+void test("asset/header.svg matches generateHeaderSvg output with DEFAULT_HEADER_OPTIONS (single source of truth)", () => {
   const headerFilePath = path.resolve(__dirname, "..", "asset", "header.svg");
   const onDiskSvg = fs.readFileSync(headerFilePath, "utf-8").trim();
 
@@ -150,6 +150,6 @@ test("asset/header.svg matches generateHeaderSvg output with DEFAULT_HEADER_OPTI
   assert.strictEqual(
     onDiskSvg,
     generatedSvg,
-    "asset/header.svg is drifting from generateHeaderSvg output. Run npm run generate:header."
+    "asset/header.svg is drifting from generateHeaderSvg output. Run npm run generate:header.",
   );
 });

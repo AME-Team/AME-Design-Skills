@@ -1,31 +1,102 @@
 # =============================================================================
-# AME Design Skills — Gate 1 (pre-commit AI レビュー) 用のツール依存
+# AME Design Skills — 開発専用の静的解析ツールチェーン
+# =============================================================================
+# このリポジトリは Claude Skill とショーケース (Vite + React + TypeScript) を
+# 配布するリポジトリであり、Python のプロダクトコードは持たない。
+# ここに置くのは `.pre-commit-config.yaml` のフックが使う開発専用ツールだけである。
 #
-# このリポジトリは Claude Skill を配布するリポジトリであり、Python の実装は持たない。
-# ここに置くのは `.pre-commit-config.yaml` の `language: system` フックが使う
-# AME AI Review System の wheel 参照だけである。
+# 導入:
+#   uv sync --locked --group dev
+#   npm ci
+#   pre-commit install --install-hooks
 #
-# 背景 (Issue #164): 以前は `.venv` へ wheel を手作業で入れており、hub のリリースに
-# 追随できず 4 リリース古い版が動いていた。参照を Git 管理下に置くと次の 3 点が揃う。
-#   1. 再現性 — `uv.lock` が wheel の hash を固定する。
-#   2. 自動同期 — hub の Release ワークフローが `ame-ai-reviewer sync` の差分を PR として
-#      自動作成できる (このリポジトリが `sync` の対象になる)。
-#   3. 差分検知 — `ame-ai-reviewer sync --check` と Drift Audit が版のずれを検知できる。
-# 導入は `uv sync` で行う (`.venv` は Git 管理外)。uv は 0.12 以上を要求する
-# (`uv.lock` は uv 0.12.1 で生成した。古い uv では解決結果が変わり得る)。
+# 検証:
+#   pre-commit run --all-files
+#
+# uv は 0.12 以上を要求する (`uv.lock` は uv 0.12 系で生成する)。
 # =============================================================================
 
 [project]
 name = "ame-design-skills-tools"
 version = "0.0.0"
-description = "Tool-only dependencies for the pre-commit AI review hooks"
+description = "Dev-only static analysis toolchain for AME-Design-Skills pre-commit hooks"
 requires-python = ">=3.12"
-dependencies = [
-  "ame-ai-review-system @ https://github.com/AME-Team/AME-AI-Review-System/releases/download/v0.2.23/ame_ai_review_system-0.2.23-py3-none-any.whl",
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "actionlint-py>=1.7.7",
+  "bandit>=1.8.0",
+  "codespell>=2.3.0",
+  "defusedxml>=0.7.1",
+  "mypy>=1.13.0",
+  "pip-audit>=2.9.0",
+  "pyright>=1.1.390",
+  "ruff>=0.17.0",
+  "shfmt-py>=3.8.0",
+  "shellcheck-py>=0.10.0",
+  "taplo>=0.9.3",
+  "yamllint>=1.35.1",
 ]
 
 # このプロジェクト自身はビルドしない (パッケージ配布物ではない)。
 [tool.uv]
 package = false
-# `uv.lock` を生成した uv (0.12.1) に合わせる。古い uv では解決結果が変わり得る。
+# `uv.lock` を生成した uv (0.12 系) に合わせる。古い uv では解決結果が変わり得る。
 required-version = ">=0.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+preview = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "missing-trailing-comma",                          # trailing comma: conflicts with the formatter
+  "single-line-implicit-string-concatenation",       # implicit string concat: conflicts with the formatter
+  "incorrect-blank-line-before-class-docstring",     # conflicts with D211
+  "multiline-docstring-summary-on-first-line",       # conflicts with D212
+  "missing-copyright-notice",                        # no per-file copyright header policy in this repository
+  "docstring-summary-without-period",                # Japanese docstrings end with '。', not '.'
+  "docstring-summary-without-terminal-punctuation",  # Japanese docstrings end with '。'
+  "missing-blank-line-after-last-docstring-section", # Japanese docstrings use prose
+  "incorrect-blank-line-after-docstring-summary",    # Japanese summary/body spacing is intentional
+  "missing-docstring-returns-section",               # returns/raises are described in prose instead
+  "missing-docstring-yields-section",
+  "undocumented-raised-exception",
+  "extraneous-docstring-exception",
+  "string-literal-in-exception",                     # short exception messages are clearer inline
+  "f-string-in-exception",
+  "raise-exception-with-message",                    # messages carry paths and identifiers
+  "ambiguous-unicode-character-string",              # Japanese text uses full-width punctuation intentionally
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["print"] # command-line checks print findings to stdout/stderr
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["scripts"]
+
+[[tool.mypy.overrides]]
+module = ["defusedxml", "defusedxml.*"]
+ignore_missing_imports = true
+
+[tool.pyright]
+include = ["scripts"]
+exclude = [".venv", "node_modules", "dist"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+reportMissingTypeStubs = false
+# json.loads / tomllib values are dynamically typed; the scripts narrow them with
+# explicit isinstance guards and typed helper functions.
+reportUnknownArgumentType = false
+reportUnknownMemberType = false
+reportUnknownParameterType = false
+reportUnknownVariableType = false
+
+[tool.bandit]
+exclude_dirs = [".venv", "node_modules", "dist"]

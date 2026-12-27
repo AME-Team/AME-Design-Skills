@@ -42,13 +42,12 @@ export const NegativeConstraintsTab: React.FC = () => {
 
   const analyzeCode = (inputCode: string) => {
     const list: RuleViolation[] = [];
-    let id = 1;
 
     // Rule 1: Heavy shadows
     const shadowMatches = inputCode.match(/shadow-(lg|xl|2xl|inner)/g);
     if (shadowMatches) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "1. 過度なドロップシャドウ禁止 (Heavy Shadow Prohibited)",
         matched: Array.from(new Set(shadowMatches)).join(", "),
         recommendation: "Use whitespace, subtle borders, or shadow-xs/shadow-sm instead.",
@@ -59,7 +58,7 @@ export const NegativeConstraintsTab: React.FC = () => {
     const gradientMatches = inputCode.match(/bg-gradient-to-[a-z0-9-]+/g);
     if (gradientMatches) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "2. グラデーション背景禁止 (Gradient Background Prohibited)",
         matched: Array.from(new Set(gradientMatches)).join(", "),
         recommendation: "Use solid flat colors or --color-primary subtle backgrounds.",
@@ -70,7 +69,7 @@ export const NegativeConstraintsTab: React.FC = () => {
     const arbitraryMatches = inputCode.match(/[p|m|w|h|gap|top|left|right|bottom]-\[\d+px\]/g);
     if (arbitraryMatches) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "4. 8pxグリッド外の任意値禁止 (Arbitrary [px] Prohibited)",
         matched: Array.from(new Set(arbitraryMatches)).join(", "),
         recommendation: "Use 8px grid steps (p-2, p-4, p-6, gap-2, gap-4).",
@@ -80,7 +79,7 @@ export const NegativeConstraintsTab: React.FC = () => {
     // Rule 5: text-justify
     if (inputCode.includes("text-justify")) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "5. text-justify 禁止 (text-justify Prohibited)",
         matched: "text-justify",
         recommendation: "Use text-left default for predictable visual alignment.",
@@ -91,7 +90,7 @@ export const NegativeConstraintsTab: React.FC = () => {
     const roundedMatches = inputCode.match(/rounded-(xl|2xl|3xl)/g);
     if (roundedMatches) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "6. 過剰な角丸禁止 (rounded-xl+ Prohibited)",
         matched: Array.from(new Set(roundedMatches)).join(", "),
         recommendation: "Restrict corner radii to rounded-md or rounded-lg.",
@@ -102,7 +101,7 @@ export const NegativeConstraintsTab: React.FC = () => {
     const hardcodedJa = inputCode.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+/g);
     if (hardcodedJa) {
       list.push({
-        id: id++,
+        id: list.length + 1,
         rule: "7. ハードコードUIテキスト禁止 (Hardcoded Text Prohibited)",
         matched: Array.from(new Set(hardcodedJa)).slice(0, 3).join(", "),
         recommendation: 'Route all UI text through i18n translation keys t("...").',

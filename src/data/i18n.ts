@@ -1,5 +1,3 @@
-import { Locale } from "../types/theme";
-
 export const TRANSLATIONS = {
   ja: {
     siteTitle: "AME Design Skills",

@@ -1,7 +1,7 @@
 import React from "react";
 import { useSettings } from "../../context/SettingsContext";
 import { COLOR_PRESETS } from "../../data/colorPresets";
-import { PrimaryColorPresetId } from "../../types/theme";
+import type { PrimaryColorPresetId } from "../../types/theme";
 import { Palette, CheckCircle2, ShieldAlert, Sparkles, Check } from "lucide-react";
 
 export const ColorTab: React.FC = () => {

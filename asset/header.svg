@@ -7,7 +7,6 @@
       @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&amp;display=swap');
       @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;display=swap');
 
-
       .ame-hdr-root {
         --ame-hdr-bg-main: #ffffff;
         --ame-hdr-bg-card: #f8fafc;
@@ -38,7 +37,6 @@
           --ame-hdr-color-primary-border: rgba(59, 130, 196, 0.4);
         }
       }
-
 
       .ame-hdr-svg-bg { fill: var(--ame-hdr-bg-main); stroke: var(--ame-hdr-border-main); stroke-width: 1.5; }
       .ame-hdr-svg-card-bg { fill: var(--ame-hdr-bg-card); stroke: var(--ame-hdr-border-card); stroke-width: 1; }
@@ -183,17 +181,11 @@
 
     <!-- Color Swatches (5 Presets) -->
     <g transform="translate(16, 114)">
-
-        <circle cx="10" cy="10" r="9" fill="#005B99" stroke="var(--ame-hdr-text-title)" stroke-width="2" />
-
-        <circle cx="36" cy="10" r="9" fill="#2D6A4F" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
-
-        <circle cx="62" cy="10" r="9" fill="#C2410C" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
-
-        <circle cx="88" cy="10" r="9" fill="#4338CA" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
-
-        <circle cx="114" cy="10" r="9" fill="#0F766E" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
-
+      <circle cx="10" cy="10" r="9" fill="#005B99" stroke="var(--ame-hdr-text-title)" stroke-width="2" />
+      <circle cx="36" cy="10" r="9" fill="#2D6A4F" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
+      <circle cx="62" cy="10" r="9" fill="#C2410C" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
+      <circle cx="88" cy="10" r="9" fill="#4338CA" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
+      <circle cx="114" cy="10" r="9" fill="#0F766E" stroke="var(--ame-hdr-border-card)" stroke-width="1" />
       <text x="146" y="14" class="ame-hdr-badge-neutral-text">WCAG 4.5:1 AA</text>
     </g>
   </g>

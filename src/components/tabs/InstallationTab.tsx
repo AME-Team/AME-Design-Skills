@@ -62,7 +62,7 @@ Copy-Item -Recurse -Force ".claude\\skills\\*" "$HOME\\.claude\\skills\\"`;
             onClick={() =>
               copyCode(
                 "clone",
-                "git clone git@github.com:AME-Team/AME-Design-Skills.git && cd AME-Design-Skills"
+                "git clone git@github.com:AME-Team/AME-Design-Skills.git && cd AME-Design-Skills",
               )
             }
             className="text-gray-400 hover:text-white p-1"

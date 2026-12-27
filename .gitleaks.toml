@@ -1,0 +1,14 @@
+# Gitleaks configuration — default rules with vendored/generated paths excluded.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore dependencies, generated outputs and machine lockfiles."
+paths = [
+  '''(^|[\\/])\.venv([\\/]|$)''',
+  '''(^|[\\/])node_modules([\\/]|$)''',
+  '''(^|[\\/])dist([\\/]|$)''',
+  '''(^|[\\/])build([\\/]|$)''',
+  '''(^|[\\/])package-lock\.json$''',
+  '''(^|[\\/])uv\.lock$''',
+]

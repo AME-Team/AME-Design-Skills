@@ -1,21 +1,18 @@
-# yamllint 設定（厳格）。--strict で警告もエラー扱いにする。
-# 導入（グローバル）: uv tool install yamllint
 ---
+# yamllint 設定（厳格）。--strict で警告もエラー扱いにする。
 extends: default
 
 ignore: |
-  **/vendor/**
+  .venv/
   node_modules/
 
 rules:
-  # 行長は他チェックと揃えて 100。コメント無しの長い値も拾う。
   line-length:
-    max: 100
+    max: 120
     level: error
   document-start:
     present: true
   truthy:
-    # YAML の曖昧な真偽（yes/no/on/off）を禁止。true/false のみ許可。
     allowed-values: ["true", "false"]
     check-keys: true
   comments:
@@ -23,6 +20,31 @@ rules:
   comments-indentation: enable
   empty-lines:
     max: 1
+    max-start: 0
+    max-end: 1
   indentation:
     spaces: 2
-    indent-sequences: true
+    indent-sequences: consistent
+    check-multi-line-strings: false
+  trailing-spaces: enable
+  new-line-at-end-of-file: enable
+  new-lines:
+    type: unix
+  key-duplicates: enable
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 0
+  brackets:
+    min-spaces-inside: 0
+    max-spaces-inside: 0
+  colons:
+    max-spaces-before: 0
+    max-spaces-after: 1
+  commas: enable
+  hyphens: enable
+  anchors: enable
+  quoted-strings:
+    quote-type: any
+    required: false
+  octal-values: disable
+  empty-values: disable

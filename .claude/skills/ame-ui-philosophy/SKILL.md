@@ -1,7 +1,6 @@
 ---
 name: ame-ui-philosophy
-description:
-  TypeScript + Tailwind CSS を用いるプロダクト全般に適用可能な、UI・UX
+description: TypeScript + Tailwind CSS を用いるプロダクト全般に適用可能な、UI・UX
   デザインの核心哲学・原則・配色・スペーシング・アニメーション・アクセシビリティ・多言語対応・アイコン/図表・実装ワークフローを規定する汎用
   Skill。コンポーネント生成・リファクタリング時に適用する。タイポグラフィ（フォント定義・見出し階層）の詳細は
   `ame-ui-typography` Skill を参照。

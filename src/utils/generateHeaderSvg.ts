@@ -1,5 +1,5 @@
 import { COLOR_PRESETS } from "../data/colorPresets";
-import { FontPreset, Locale, PrimaryColorPresetId, ThemeMode } from "../types/theme";
+import type { FontPreset, Locale, PrimaryColorPresetId, ThemeMode } from "../types/theme";
 
 export interface HeaderSvgOptions {
   locale?: Locale;
@@ -98,7 +98,7 @@ export function sanitizeFontFamily(input: string): string {
     const sanitized = boundedToken
       .replace(
         /[^a-zA-Z0-9\s\-_\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]/g,
-        ""
+        "",
       )
       .trim();
 
@@ -145,7 +145,7 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
     badgeSerif: escapeXml(rawLabels.badgeSerif),
     badgeMono: escapeXml(rawLabels.badgeMono),
   };
-  const presetData = COLOR_PRESETS[colorPreset] || COLOR_PRESETS["trust-blue"];
+  const presetData = COLOR_PRESETS[colorPreset];
 
   // Font family resolution with robust fallback stack
   const sanitizedCustom = fontPreset === "custom" ? sanitizeFontFamily(customFont) : "";
@@ -183,11 +183,10 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
   }));
 
   // Dynamic CSS according to theme mode
-  let cssThemeRules = "";
+  let cssThemeRules: string;
 
   if (themeMode === "dark") {
-    cssThemeRules = `
-      .ame-hdr-root {
+    cssThemeRules = `.ame-hdr-root {
         --ame-hdr-bg-main: #0f172a;
         --ame-hdr-bg-card: #1e293b;
         --ame-hdr-bg-subtle: #334155;
@@ -200,11 +199,9 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
         --ame-hdr-color-primary-hover: ${primaryDarkHover};
         --ame-hdr-color-primary-subtle: ${primaryDarkSubtle};
         --ame-hdr-color-primary-border: ${primaryDarkBorder};
-      }
-    `;
+      }`;
   } else if (themeMode === "light") {
-    cssThemeRules = `
-      .ame-hdr-root {
+    cssThemeRules = `.ame-hdr-root {
         --ame-hdr-bg-main: #ffffff;
         --ame-hdr-bg-card: #f8fafc;
         --ame-hdr-bg-subtle: #f1f5f9;
@@ -217,12 +214,10 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
         --ame-hdr-color-primary-hover: ${primaryLightHover};
         --ame-hdr-color-primary-subtle: ${primaryLightSubtle};
         --ame-hdr-color-primary-border: ${primaryLightBorder};
-      }
-    `;
+      }`;
   } else {
     // system (supports prefers-color-scheme)
-    cssThemeRules = `
-      .ame-hdr-root {
+    cssThemeRules = `.ame-hdr-root {
         --ame-hdr-bg-main: #ffffff;
         --ame-hdr-bg-card: #f8fafc;
         --ame-hdr-bg-subtle: #f1f5f9;
@@ -251,8 +246,7 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
           --ame-hdr-color-primary-subtle: ${primaryDarkSubtle};
           --ame-hdr-color-primary-border: ${primaryDarkBorder};
         }
-      }
-    `;
+      }`;
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" class="ame-hdr-root" role="img" aria-label="${labels.ariaLabel}">
@@ -411,13 +405,12 @@ export function generateHeaderSvg(options: HeaderSvgOptions = {}): string {
     <g transform="translate(16, 114)">
       ${colorSwatches
         .map(
-          (swatch, idx) => `
-        <circle cx="${idx * 26 + 10}" cy="10" r="9" fill="${swatch.color}" stroke="${
-          swatch.isSelected ? "var(--ame-hdr-text-title)" : "var(--ame-hdr-border-card)"
-        }" stroke-width="${swatch.isSelected ? "2" : "1"}" />
-      `
+          (swatch, idx) =>
+            `<circle cx="${String(idx * 26 + 10)}" cy="10" r="9" fill="${swatch.color}" stroke="${
+              swatch.isSelected ? "var(--ame-hdr-text-title)" : "var(--ame-hdr-border-card)"
+            }" stroke-width="${swatch.isSelected ? "2" : "1"}" />`,
         )
-        .join("")}
+        .join("\n      ")}
       <text x="146" y="14" class="ame-hdr-badge-neutral-text">WCAG 4.5:1 AA</text>
     </g>
   </g>

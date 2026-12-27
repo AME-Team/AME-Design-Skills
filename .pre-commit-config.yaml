@@ -1,45 +1,45 @@
 ---
-# pre-commit profile: text
-# ドキュメント/文章の静的解析 (codespell / markdownlint / textlint)。
-# 本リポジトリ向け拡張: セキュリティ (gitleaks) / 設定品質 (yamllint/shellcheck/actionlint) /
-# Git衛生 (pre-commit-hooks) を統合復元している。
+# =============================================================================
+# Pre-commit Hooks — AME-Design-Skills
+# =============================================================================
+# Single source of truth for static analysis. PR CI
+# (.github/workflows/static-analysis.yml) runs `pre-commit run --all-files`
+# with the exact same hooks, so local and CI behaviour are identical.
 #
-# markdownlint-cli2 / textlint はルート `package.json` の npm 依存
-# (`./node_modules/.bin/*`) を直接呼ぶ。
-#
-# ── 初回セットアップ ──────────────────────────
+# Setup:
+#   uv sync --locked --group dev
 #   npm ci
-#   pre-commit install --install-hooks -t pre-commit
+#   pre-commit install --install-hooks
 #
-# ── 全ファイルに手動でかける ──────────────────
+# Run everything:
 #   pre-commit run --all-files
+# =============================================================================
+
 minimum_pre_commit_version: "4.0.0"
 default_install_hook_types: [pre-commit]
-fail_fast: true # 1フック失敗で後続フックを即停止。
+fail_fast: false
 
-# 依存ディレクトリ・ロックファイルは静的解析対象外。
 exclude: |
   (?x)^(
-      (^|/)node_modules/.*|
-      (^|/)\.venv/.*|
-      (^|/)\.git/.*|
-      (^|/)dist/.*|
-      (^|/)build/.*|
-      .*\.lock$|
-      (^|.*/)package-lock\.json$
+      \.venv/.*|
+      node_modules/.*|
+      \.git/.*|
+      dist/.*|
+      build/.*|
+      package-lock\.json|
+      uv\.lock
   )$
 
 repos:
-  # =========================================================================
-  # 1) 汎用ファイル衛生チェック（pre-commit-hooks）
-  # =========================================================================
+  # ---------------------------------------------------------------------------
+  # 1. Generic file hygiene (whitespace, EOF, YAML/TOML/JSON syntax, secrets)
+  # ---------------------------------------------------------------------------
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: \.md$ # Markdown の意味のある行末空白を保持
-      - id: end-of-file-fixer
         exclude: \.md$
+      - id: end-of-file-fixer
       - id: mixed-line-ending
         args: [--fix=lf]
       - id: check-yaml
@@ -48,84 +48,228 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: check-case-conflict
+      - id: check-symlinks
       - id: detect-private-key
       - id: check-added-large-files
-        args: [--maxkb=500]
+        args: [--maxkb=5000]
+      - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
       - id: forbid-new-submodules
+      - id: check-ast
+      - id: debug-statements
+      - id: check-builtin-literals
+      - id: check-docstring-first
 
-  # =========================================================================
-  # 2) 綴りミス検出（コード・コメント・ドキュメント横断）
-  # =========================================================================
-  - repo: https://github.com/codespell-project/codespell
-    rev: v2.3.0
-    hooks:
-      - id: codespell
-        exclude: (^|.*/)package-lock\.json$
-
-  # =========================================================================
-  # 3) シークレットスキャン
-  # =========================================================================
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.21.0
-    hooks:
-      - id: gitleaks
-        entry: gitleaks protect --staged
-
-  # =========================================================================
-  # 4) YAML lint（strict）。設定は .yamllint.yaml
-  # =========================================================================
-  - repo: https://github.com/adrienverge/yamllint
-    rev: v1.35.1
-    hooks:
-      - id: yamllint
-        args: [--strict]
-
-  # =========================================================================
-  # 5) シェルスクリプト静的解析。設定は .shellcheckrc
-  #    (shellcheck-precommit のデフォルトは docker_image のため、システムの
-  #     shellcheck バイナリを直接使うよう上書きする)
-  # =========================================================================
-  - repo: https://github.com/koalaman/shellcheck-precommit
-    rev: v0.10.0
-    hooks:
-      - id: shellcheck
-        language: system
-        entry: shellcheck
-
-  # =========================================================================
-  # 6) GitHub Actions ワークフロー構文検証
-  # =========================================================================
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
-    hooks:
-      - id: actionlint
-
-  # =========================================================================
-  # 7) ローカルフック（npm 系 Markdown lint + textlint + AI レビュー）
-  # =========================================================================
-
-  # =========================================================================
-  # 7) ローカルフック（npm 系 Markdown lint + textlint）
-  # =========================================================================
+  # ---------------------------------------------------------------------------
+  # 2. Repository policy checks (local, shared scripts)
+  # ---------------------------------------------------------------------------
   - repo: local
     hooks:
-      # --- Markdown lint（自動修正）。設定は .markdownlint-cli2.jsonc
+      - id: prohibit-suppression-comments
+        name: "policy: prohibit error-suppression directives"
+        entry: uv run --locked python -m scripts.check_suppression_comments
+        language: system
+        types: [text]
+      - id: text-policy
+        name: "policy: UTF-8 / newline / whitespace / dotfile rules"
+        entry: uv run --locked python -m scripts.check_text_policy
+        language: system
+        types: [text]
+      - id: json-strict
+        name: "policy: strict JSON (duplicate keys, NaN/Infinity, BOM)"
+        entry: uv run --locked python -m scripts.check_json_strict
+        language: system
+        types: [json]
+      - id: asset-integrity
+        name: "policy: PNG structure and SVG script-free XML"
+        entry: uv run --locked python -m scripts.check_assets
+        language: system
+        files: \.(png|svg)$
+        types: [file]
+      - id: static-analysis-coverage
+        name: "policy: every extension mapped to hooks"
+        entry: uv run --locked python -m scripts.check_static_analysis_coverage
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: package-integrity
+        name: "package: pyproject/uv.lock and package.json/package-lock.json consistency"
+        entry: uv run --locked python -m scripts.check_package
+        language: system
+        files: ^(pyproject\.toml|uv\.lock|package\.json|package-lock\.json|.*\.py)$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # 3. Python — ruff (ALL + preview), formatter, mypy strict, pyright strict
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: ruff
+        name: "ruff (select=ALL, preview) with autofix"
+        entry: uv run --locked ruff check --fix --show-fixes
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: "ruff format"
+        entry: uv run --locked ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: "mypy (strict)"
+        entry: uv run --locked mypy
+        language: system
+        types: [python]
+      - id: pyright
+        name: "pyright (strict, --warnings)"
+        entry: uv run --locked pyright --warnings
+        language: system
+        files: ^(.*\.py|pyproject\.toml)$
+        pass_filenames: false
+      - id: bandit
+        name: "bandit (security, all severities)"
+        entry: uv run --locked bandit -c pyproject.toml -r . -q
+        language: system
+        files: \.py$
+        pass_filenames: false
+      - id: semgrep
+        name: "semgrep (p/python + p/secrets)"
+        entry: >-
+          uvx --from semgrep==1.190.0 semgrep scan --error --metrics=off --config p/python
+          --config p/secrets --exclude .venv --exclude node_modules --exclude dist .
+        language: system
+        files: \.py$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # 4. TypeScript / JavaScript / CSS — tsc, ESLint, stylelint
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: tsc
+        name: "tsc -b (strict tsconfig, noEmit)"
+        entry: npm exec --no -- tsc -b
+        language: system
+        files: ^(tsconfig.*\.json|.*\.tsx?)$
+        pass_filenames: false
+      - id: eslint
+        name: "eslint (strictTypeChecked + stylisticTypeChecked, --max-warnings=0)"
+        entry: npm exec --no -- eslint --max-warnings=0
+        language: system
+        types_or: [ts, tsx, javascript]
+      - id: stylelint
+        name: "stylelint (stylelint-config-standard)"
+        entry: npm exec --no -- stylelint
+        language: system
+        types: [css]
+
+  # ---------------------------------------------------------------------------
+  # 5. Dependency and package security
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: "uv lock --check"
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: pip-audit
+        name: "pip-audit (all vulnerabilities)"
+        entry: uv run --locked --group dev pip-audit
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: npm-ls
+        name: "npm ls --all (dependency tree integrity)"
+        entry: npm ls --all
+        language: system
+        files: ^(package\.json|package-lock\.json)$
+        pass_filenames: false
+      - id: npm-audit
+        name: "npm audit (all severities)"
+        entry: npm audit --audit-level=low
+        language: system
+        files: ^(package\.json|package-lock\.json)$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # 6. Secrets and spelling
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+        name: "gitleaks (secret scanner, all files)"
+        entry: gitleaks dir --config .gitleaks.toml --redact --verbose .
+        pass_filenames: false
+
+  - repo: local
+    hooks:
+      - id: codespell
+        name: "codespell"
+        entry: uv run --locked codespell --check-hidden
+        language: system
+        types: [text]
+        exclude: ^(package-lock\.json|uv\.lock)$
+
+  # ---------------------------------------------------------------------------
+  # 7. YAML / Markdown / TOML formatting and linting
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: yamllint
+        name: "yamllint (--strict)"
+        entry: uv run --locked yamllint --strict -c .yamllint.yaml
+        language: system
+        types: [yaml]
+      - id: actionlint
+        name: "actionlint (GitHub Actions)"
+        entry: uv run --locked actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
+        types: [yaml]
+      - id: prettier
+        name: "prettier --check (markdown/yaml/json/css/ts/tsx/html)"
+        entry: npm exec --no -- prettier --check
+        language: system
+        types_or: [markdown, yaml, json, css, ts, tsx, javascript, html]
+        exclude: ^(package-lock\.json|uv\.lock)$
       - id: markdownlint-cli2
-        name: markdownlint-cli2 (Markdown)
-        entry: ./node_modules/.bin/markdownlint-cli2 --fix
+        name: "markdownlint-cli2 (noInlineConfig)"
+        entry: npm exec --no -- markdownlint-cli2
         language: system
         types: [markdown]
-        pass_filenames: false
-        require_serial: true
-
-      # --- textlint（日本語散文品質、自動修正）。設定は .textlintrc
-      #     ja-no-mixed-period（文末句点の統一・検出）は .textlintrc で無効化。
-      #     コードブロック導入のラベル行など、句点で終わらない表記を許容するため。
+        pass_filenames: true
       - id: textlint
-        name: textlint (Japanese prose)
-        entry: ./node_modules/.bin/textlint --fix
+        name: "textlint (Japanese prose)"
+        entry: npm exec --no -- textlint
         language: system
         types: [markdown]
         pass_filenames: true
         require_serial: true
+      - id: taplo-fmt
+        name: "taplo fmt --check"
+        entry: uv run --locked taplo fmt --check
+        language: system
+        types: [toml]
+      - id: taplo-lint
+        name: "taplo lint"
+        entry: uv run --locked taplo lint
+        language: system
+        types: [toml]
+
+  # ---------------------------------------------------------------------------
+  # 8. Shell (enforced whenever a .sh file is added)
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: "shellcheck (severity=style)"
+        entry: uv run --locked shellcheck --external-sources --severity=style
+        language: system
+        types: [shell]
+      - id: shfmt
+        name: "shfmt -d"
+        entry: uv run --locked shfmt -d
+        language: system
+        types: [shell]

@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "preset-ja-technical-writing": {
+      "sentence-length": {
+        "max": 250
+      },
+      "max-comma": {
+        "max": 8
+      },
+      "no-exclamation-question-mark": false,
+      "no-unmatched-pair": false,
+      "ja-no-mixed-period": false,
+      "no-mix-dearu-desumasu": false,
+      "ja-no-redundant-expression": false,
+      "no-doubled-joshi": false
+    }
+  }
+}

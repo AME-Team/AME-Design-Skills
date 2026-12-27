@@ -5,12 +5,18 @@
   "type": "module",
   "description": "Claude Code 用 UI/UX デザイン Skill 集。",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "npm run generate:header && vite build",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:css": "stylelint \"**/*.css\"",
+    "typecheck": "tsc -b",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "lint:md:fix": "markdownlint-cli2 --fix \"**/*.md\"",
     "lint:text": "textlint \"**/*.md\"",
@@ -22,19 +28,35 @@
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",
     "@commitlint/config-conventional": "^19.0.0",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
     "lucide-react": "^1.31.0",
     "markdownlint-cli2": "^0.24.2",
-    "prettier": "^3.0.0",
+    "prettier": "^3.10.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
     "tailwindcss": "^4.3.3",
-    "textlint": "^14.0.0",
+    "textlint": "^16.2.2",
     "textlint-rule-preset-ja-technical-writing": "^12.0.0",
     "tsx": "^4.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.4.1"
+  },
+  "overrides": {
+    "glob": "^15.0.2",
+    "katex": "^0.19.1",
+    "minimatch": "^11.0.10"
   }
 }

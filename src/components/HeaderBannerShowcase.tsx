@@ -39,7 +39,7 @@ export const HeaderBannerShowcase: React.FC<HeaderBannerShowcaseProps> = ({ onNo
   }, [svgString]);
 
   const handleCopySvg = () => {
-    navigator.clipboard.writeText(svgString).then(() => {
+    void navigator.clipboard.writeText(svgString).then(() => {
       setCopied(true);
       if (onNotify) {
         onNotify(t("svgCopied"));

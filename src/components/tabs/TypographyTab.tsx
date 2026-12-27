@@ -3,7 +3,7 @@ import { useSettings } from "../../context/SettingsContext";
 import { Type, Code, Globe } from "lucide-react";
 
 export const TypographyTab: React.FC = () => {
-  const { settings, t } = useSettings();
+  const { t } = useSettings();
 
   return (
     <div className="space-y-10">

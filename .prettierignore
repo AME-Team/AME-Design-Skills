@@ -1,9 +1,20 @@
+# Prettier ignore list for AME-Design-Skills
 node_modules/
-vendor/
+.venv/
+.git/
 dist/
 build/
-.venv/
-*.min.js
-*.min.css
-*.lock
+
+# Machine-generated lockfiles
 package-lock.json
+uv.lock
+
+# Reference text preserved verbatim
+LICENSE
+
+# Binary and vector assets
+*.png
+*.ico
+*.svg
+*.woff
+*.woff2

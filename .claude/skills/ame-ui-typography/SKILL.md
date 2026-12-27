@@ -1,7 +1,6 @@
 ---
 name: ame-ui-typography
-description:
-  TypeScript + Tailwind CSS
+description: TypeScript + Tailwind CSS
   を用いるプロダクト全般に適用可能な、タイポグラフィ基準（フォント定義・多言語対応・見出し階層・読みやすさ）を規定する汎用
   Skill。コンポーネント生成・リファクタリング時、[[ame-ui-philosophy]] と併用して適用する。
 ---

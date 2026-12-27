@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Palette, Sun, Moon, Laptop, Type, Globe, Check, ChevronDown } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
 import { COLOR_PRESETS } from "../data/colorPresets";
-import { FontPreset, PrimaryColorPresetId, ThemeMode } from "../types/theme";
+import type { FontPreset, PrimaryColorPresetId, ThemeMode } from "../types/theme";
 
 export const InteractiveToolbar: React.FC = () => {
   const {

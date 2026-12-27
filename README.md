@@ -2,12 +2,10 @@
 
 ![AME-Design-Skills Header](asset/header.svg)
 
-Claude Code 用の Skill 集です。TypeScript + Tailwind
-CSS を用いるプロダクト全般に適用可能な汎用 UI/UX デザイン規約を定義しています。AI Agent（Claude
-Code）が実行時に参照・適用できる Skill として提供します。特定プロジェクト専用ではなく、同スタックを使う任意のリポジトリに導入できます。
+Claude Code 用の Skill 集です。TypeScript + Tailwind CSS を用いるプロダクト全般に適用可能な汎用 UI/UX デザイン規約を定義しています。
+AI Agent（Claude Code）が実行時に参照・適用できる Skill として提供します。特定プロジェクト専用ではなく、同スタックを使う任意のリポジトリに導入できます。
 
-本 README は **AI
-Agent がこのリポジトリを取得してインストール作業を代行する**ことを想定して書かれています。人間が読む場合も、同じ手順でセットアップできます。
+本 README は **AI Agent がこのリポジトリを取得してインストール作業を代行する**ことを想定して書かれています。人間が読む場合も、同じ手順でセットアップできます。
 
 ## 収録スキル一覧
 
@@ -20,21 +18,19 @@ Agent がこのリポジトリを取得してインストール作業を代行�
 
 ## デモページ & ヘッダー画像
 
-本リポジトリのヘッダー画像（`asset/header.svg`）は、デザイン規約（`src/utils/generateHeaderSvg.ts`）から自動生成されます。`npm run build`
-または `npm run generate:header` で最新化されます。
+本リポジトリのヘッダー画像（`asset/header.svg`）は、デザイン規約（`src/utils/generateHeaderSvg.ts`）から自動生成されます。
+`npm run build` または `npm run generate:header` で最新化されます。
 
-SVG 内の CSS は `ame-hdr-`
-名前空間でスコープ化され、安全なインライン描画に対応しています。単一情報源との同期や入力サニタイズは
-`npm test` で検証できます。
+SVG 内の CSS は `ame-hdr-` 名前空間でスコープ化され、安全なインライン描画に対応しています。
+単一情報源との同期や入力サニタイズは `npm test` で検証できます。
 
-GitHub 上では環境に応じてシステムフォントへフォールバック表示されます。Google
-Fonts による完全なタイポグラフィと動的カスタマイズ（言語・フォント・カラー切替）は、デモページで確認できます。
+GitHub 上では環境に応じてシステムフォントへフォールバック表示されます。
+Google Fonts による完全なタイポグラフィと動的カスタマイズ（言語・フォント・カラー切替）は、デモページで確認できます。
 
 ## インストール方法
 
-Claude Code はユーザーレベルの Skill を `~/.claude/skills/<skill-name>/SKILL.md`
-から読み込みます。本リポジトリの `.claude/skills/`
-配下にある各 Skill フォルダを、そのままそのパスへ配置してください。
+Claude Code はユーザーレベルの Skill を `~/.claude/skills/<skill-name>/SKILL.md` から読み込みます。
+本リポジトリの `.claude/skills/` 配下にある各 Skill フォルダを、そのままそのパスへ配置してください。
 
 ### 前提: リポジトリの取得
 
@@ -50,8 +46,7 @@ mkdir -p ~/.claude/skills
 cp -R .claude/skills/. ~/.claude/skills/
 ```
 
-更新を追従させたい場合はコピーの代わりにシンボリックリンクを使用してください（`git pull`
-だけで Skill が最新化されます）。
+更新を追従させたい場合はコピーの代わりにシンボリックリンクを使用してください（`git pull` だけで Skill が最新化されます）。
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -107,14 +102,12 @@ Get-ChildItem ".claude\skills" -Directory | ForEach-Object {
 ~/.claude/skills/ame-ui-typography/SKILL.md
 ```
 
-Claude Code はこれらの `description` を基に、TypeScript + Tailwind
-CSS のコンポーネント生成・リファクタリング時に自動で Skill を適用します。
+Claude Code はこれらの `description` を基に、TypeScript + Tailwind CSS のコンポーネント生成・リファクタリング時に自動で Skill を適用します。
 
 ## 更新方法
 
-コピーでインストールした場合は、`git pull`
-後に該当 OS のコピー手順を再実行してください。シンボリックリンクでインストールした場合は `git pull`
-のみで反映されます。
+コピーでインストールした場合は、`git pull` 後に該当 OS のコピー手順を再実行してください。
+シンボリックリンクでインストールした場合は `git pull` のみで反映されます。
 
 ```bash
 git pull
@@ -131,60 +124,50 @@ Remove-Item -Recurse -Force "$HOME\.claude\skills\ame-ui-philosophy"
 Remove-Item -Recurse -Force "$HOME\.claude\skills\ame-ui-typography"
 ```
 
-## AI Review System（開発者向け）
+## 開発者向け: 静的解析（pre-commit / PR CI）
 
-本リポジトリには、静的解析と AI レビューを組み合わせた二重品質ゲートシステム（AME-AI-Review-System）が導入されています。参照先は AME-Team/AME-AI-Review-System です。旧 tarminjapan/AME-AI-Review-System から移転しました（Issue
-`#100` 参照）。
+本リポジトリは、ローカルの pre-commit と PR 時の GitHub Actions で同一の厳格な静的解析を実行します。
+設定の単一情報源は `.pre-commit-config.yaml` で、PR CI（`.github/workflows/static-analysis.yml`）は `pre-commit run --all-files` をそのまま実行します。
 
-- CI のラッパ（`review_command.yml` / `review_reply.yml`）は hub の移動メジャータグ `v0`
-  を参照する。リリースごとに自動追随するため、配布先での更新作業は不要である。
-- Gate 1 の wheel 参照は `pyproject.toml`（Git 管理下）に置き、`uv.lock` が hash を固定する。
-  導入は `uv sync` で行う。**前提は uv 0.12 以上と Python 3.12 以上**である（`pyproject.toml` の
-  `required-version` を満たさないと uv が停止する）。hub のリリース時は hub の Release
-  ワークフロー (`Sync Downstream`) が `ame-ai-reviewer sync` の差分を PR として自動作成する
-  ため、**手作業の更新は不要**である。
-- 版の確認は `uv run ame-ai-reviewer sync --check` を使う（activate 済みなら
-  `ame-ai-reviewer sync --check`）。これは `pyproject.toml` の参照を **v0 系**の最新リリースと
-  突き合わせる（CI の移動メジャータグ `v0` と系列を揃えるため、hub が v1 系を出しても Gate 1 は
-  v0 系に留まる）。`uv.lock` の整合は見ない（ロックは `uv sync` / `uv lock` が担う）。
-  参照を持たない構成では `.venv` のインストール版を検査する。
-- 両ラッパの ref は移動メジャータグ `v0` に揃えており、hub 側は両 reusable
-  workflow を同一リリースで公開するため、付け替え後も両者は同一コミットを指す。
-- hub の reusable の入力はすべて
-  `required: false`（既定値あり）であるため、ラッパを再生成しなくても v0 の付け替えに追随できる。不変性が必要な場合は
-  `ame-ai-reviewer init --ref v0.2.21` のようにリリースタグへ固定する。
-- `checks: read` は `review_command.yml` にのみ付与する。Gate 2 のコマンド経路が HEAD SHA の check
-  runs を読むためである。reply 経路は check runs を読まないため付与しない（この非対称は意図的）。
-- ラッパは `ame-ai-reviewer init`
-  の生成物であり、手で編集しない。リポジトリ固有の注記は本 README に置く（`init --force`
-  で再生成しても失われないようにする）。
-- v0 タグと両 reusable workflow（review-command.yml /
-  review-reply.yml）の実在は執筆時点で確認済みである。v0 は移動タグのため、コミット値は都度 releases ページで確認する。
+### 前提ツール
 
-- `.ame-review/`
-  … 動作設定（`config.json`）、レビュープロンプト（`review_prompt.txt`）、LLM エンジンサイドカー（`engines-ts/`）
-- `.github/workflows/` … `/` で始まる PR コメント（`/request-review` 等）で起動する AI レビュー CI
-- `.pre-commit-config.yaml` … ローカル静的解析とコミット時 AI レビュー（Gate 1）
-- `.claude/skills/review-round/` …
-  AI エージェントが Dual-Gate レビューラウンドを自律実行するためのスキル
+- Python 3.12 以上
+- uv 0.12 以上
+- Node.js 22 以上
+- Go（gitleaks フックのビルドに使用）
 
-コミット時 AI レビュー（Gate 1）は、ローカルで起動中の `opencode serve`（既定
-`http://127.0.0.1:4096`）へ接続します。
+### セットアップ
 
-serve を Basic 認証付きで起動する場合は、認証情報を環境変数で設定して起動してください。設定する変数は
-`OPENCODE_SERVER_USERNAME` と `OPENCODE_SERVER_PASSWORD` です。
+```bash
+uv sync --locked --group dev
+npm ci
+pre-commit install --install-hooks
+```
 
-`scripts/precommit-review.sh`
-は、既定ポート 4096 で起動中の serve プロセスから認証情報を自動取得します。取得元は
-`/proc/<pid>/environ`
-です。複数の serve が起動している場合は、既定ポートで起動中のプロセスが対象です。
+### 実行
 
-なお、`/proc/<pid>/environ`
-は同一ユーザーの全プロセスから読み取り可能です。認証情報の取り扱いに注意し、ローカル開発用途での利用を想定してください。
+```bash
+pre-commit run --all-files
+```
 
-PR レビュー（Gate 2）には GitHub
-App の Secrets が必要です。セットアップの詳細は導入元プロジェクトのセットアップガイドを参照してください。
+### 検証内容
 
-- [AME-AI-Review-System setup.md](https://github.com/AME-Team/AME-AI-Review-System/blob/v0/ame_ai_review_system/docs/setup.md)
-  （参照 ref を移動メジャータグ `v0` に統一。最新のドキュメントは
-  [`main` 版](https://github.com/AME-Team/AME-AI-Review-System/blob/main/ame_ai_review_system/docs/setup.md)）
+- 拡張子カバレッジ: `.static-analysis.json` がリポジトリの全拡張子とフックの対応を定義します。
+  未対応の拡張子が追加されると `scripts/check_static_analysis_coverage.py` が失敗します。
+- フォーマッター: Prettier、ruff format、taplo fmt、shfmt。
+- Linter: ESLint（typescript-eslint の strictTypeChecked と stylisticTypeChecked、`--max-warnings=0`）、tsc（strict 系フラグ最大）、stylelint。
+  Python は ruff（ALL + preview）、mypy（strict）、pyright（strict）、bandit、semgrep を使用します。
+  YAML・Markdown・スペルは yamllint、markdownlint-cli2（`noInlineConfig`）、textlint、codespell、gitleaks を使用します。
+- 依存関係とパッケージ: `uv lock --check`、`pip-audit`、`npm ls --all`、`npm audit --audit-level=low`、`scripts/check_package.py`。
+- 資産: `scripts/check_assets.py` が PNG の構造（シグネチャ・IHDR・チャンク CRC・IEND）と SVG の XML 妥当性・スクリプト禁止を検証します。
+- エラー抑制コメントは禁止です。`scripts/check_suppression_comments.py` が検出した時点で失敗します。
+  根本原因を修正するか、設定ファイル側で理由を付けて調整してください。
+
+### 主要ファイル
+
+- `.pre-commit-config.yaml` … 全フックの定義
+- `.static-analysis.json` … 全拡張子のフック対応表
+- `eslint.config.js` / `tsconfig*.json` … TypeScript と ESLint の厳格設定
+- `pyproject.toml` / `uv.lock` … Python ツールチェーン（開発専用）
+- `package.json` / `package-lock.json` … Node.js ツールチェーン
+- `scripts/` … 依存フリーのリポジトリ検査スクリプト
